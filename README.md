@@ -18,12 +18,12 @@ cp .env.example .env
 2. Update `.env` with your credentials:
 ```env
 DB_USER=litellm
-DB_PASSWORD=litellm@secure123
+DB_PASSWORD=<set via environment / secret>
 
 UI_USERNAME=admin
-UI_PASSWORD=!Litellm@321
+UI_PASSWORD=<set via environment / secret>
 
-LITELLM_MASTER_KEY=sk-litellm-master-key-secure
+LITELLM_MASTER_KEY=<set via environment / secret>
 ```
 
 3. Run with Docker Compose:
@@ -32,25 +32,23 @@ docker-compose up -d
 ```
 
 4. Access LiteLLM UI at `http://localhost:8000`
-   - Username: `admin` (or value of `UI_USERNAME`)
-   - Password: `!Litellm@321` (or value of `UI_PASSWORD`)
+   - Username: <your admin username>
+   - Password: <set via environment / secret>
 
 ## GitHub Actions Integration
 
-The build workflow uses GitHub repository variables for Docker Compose credentials.
+The build workflow reads Docker Compose credentials from GitHub Actions secrets. Passwords and the master key must be **secrets**, not variables — variables are readable in plain text. Only non-sensitive values like usernames belong in variables.
 
-### Setting Repository Variables
+### Setting Repository Secrets
 
-Go to repository **Settings** → **Secrets and variables** → **Variables** and add:
-- `DB_USER`: Database user (e.g., `litellm`)
-- `DB_PASSWORD`: Database password (e.g., `litellm@secure123`)
-- `UI_USERNAME`: LiteLLM UI username (e.g., `admin`)
-- `UI_PASSWORD`: LiteLLM UI password (e.g., `!Litellm@321`)
+Go to repository **Settings** → **Secrets and variables** → **Actions** → **Secrets** and add:
+- `DB_PASSWORD`: Database password (set a strong value; do not commit it)
+- `UI_PASSWORD`: LiteLLM UI password (set a strong value; do not commit it)
 - `LITELLM_MASTER_KEY`: Master API key
 
-### Environment Variables in Workflow
+`DB_USER` and `UI_USERNAME` are not sensitive and can stay as repository **variables**.
 
-When running workflows, variables are available as `${{ vars.VARIABLE_NAME }}` for public variables or `${{ secrets.SECRET_NAME }}` for secrets.
+### Environment Variables in Workflow
 
 Docker Compose will use these when passed via:
 ```bash
@@ -67,7 +65,7 @@ docker-compose up -d
 ### PostgreSQL (postgres)
 - **Image**: `postgres:15-alpine`
 - **Port**: 5432
-- **Credentials**: From environment variables
+- **Credentials**: set via environment variables / secrets (never commit real values)
 - **Volume**: `litellm_postgres_data` (persistent)
 - **Health Check**: Enabled
 
@@ -75,7 +73,7 @@ docker-compose up -d
 - **Build**: Custom Dockerfile from this repo
 - **Port**: 8000
 - **Database**: Connected to PostgreSQL via `DATABASE_URL`
-- **UI Credentials**: From environment variables
+- **UI Credentials**: set via environment variables / secrets (never commit real values)
 - **Health Check**: HTTP endpoint `/health/liveliness`
 
 ## Configuration
